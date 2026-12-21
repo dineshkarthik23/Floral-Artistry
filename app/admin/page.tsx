@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminOverview } from "@/app/admin/AdminOverview";
 
 const quickLinks = [
   {
@@ -61,6 +62,7 @@ export default function AdminDashboardPage() {
           ))}
         </div>
       </section>
+      <AdminOverview />
     </div>
   );
 }

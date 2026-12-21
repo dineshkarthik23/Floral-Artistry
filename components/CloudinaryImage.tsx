@@ -9,6 +9,7 @@ type CloudinaryImageProps = {
   alt: string;
   sizes: string;
   className: string;
+  priority?: boolean;
 };
 
 export function CloudinaryImage({
@@ -16,6 +17,7 @@ export function CloudinaryImage({
   alt,
   sizes,
   className,
+  priority = false,
 }: CloudinaryImageProps) {
   return (
     <Image
@@ -23,6 +25,7 @@ export function CloudinaryImage({
       alt={alt}
       fill
       sizes={sizes}
+      priority={priority}
       className={className}
       loader={cloudinaryImageLoader}
     />

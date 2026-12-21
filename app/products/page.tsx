@@ -5,6 +5,7 @@ import { getAllCategories } from "@/backend/services/category.service";
 import { getAllProducts } from "@/backend/services/product.service";
 import { ProductCard } from "@/components/ProductCard";
 import { SectionHeading } from "@/components/SectionHeading";
+import { ProductFilters } from "@/components/catalog/ProductFilters";
 
 export const instant = false;
 
@@ -103,22 +104,7 @@ export default async function ProductsPage({ searchParams }: PageProps) {
               description="Explore the pieces currently available from the Floral Artistry studio. Each one is poured, polished and finished by hand."
             />
 
-            <form method="get" className="mt-10 grid gap-3 rounded-2xl border border-[var(--line)] bg-[var(--ivory)] p-4 sm:grid-cols-[1fr_auto_auto]">
-              <label htmlFor="product-search" className="sr-only">Search products by name</label>
-              <input id="product-search" name="search" type="search" defaultValue={search} placeholder="Search by product name" className="min-h-12 rounded-full border border-[var(--line-strong)] bg-[var(--paper)] px-5 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:ring-2 focus:ring-[var(--gold-light)]" />
-              <label htmlFor="product-category" className="sr-only">Filter by category</label>
-              <select id="product-category" name="category" defaultValue={category} className="min-h-12 rounded-full border border-[var(--line-strong)] bg-[var(--paper)] px-5 text-sm text-[var(--ink)] outline-none focus:border-[var(--gold)] focus:ring-2 focus:ring-[var(--gold-light)]">
-                <option value="">All collections</option>
-                {categoryDocuments.map((item) => <option key={String(item._id)} value={String(item._id)}>{item.name}</option>)}
-              </select>
-              <label htmlFor="product-sort" className="sr-only">Sort products</label>
-              <select id="product-sort" name="sort" defaultValue={sort} className="min-h-12 rounded-full border border-[var(--line-strong)] bg-[var(--paper)] px-5 text-sm text-[var(--ink)] outline-none focus:border-[var(--gold)] focus:ring-2 focus:ring-[var(--gold-light)]">
-                <option value="newest">Newest</option>
-                <option value="price-asc">Price: low to high</option>
-                <option value="price-desc">Price: high to low</option>
-              </select>
-              <button type="submit" className="min-h-12 rounded-full bg-[var(--ink)] px-6 text-sm font-medium text-[var(--ivory)] transition-colors hover:bg-[var(--brown)] sm:col-span-3">Apply filters</button>
-            </form>
+            <ProductFilters key={`${search}:${category}:${sort}`} search={search} category={category} sort={sort} categories={categoryDocuments.map((item) => ({ id: String(item._id), name: item.name }))} />
           </div>
         </section>
 
@@ -128,7 +114,7 @@ export default async function ProductsPage({ searchParams }: PageProps) {
             <p className="text-sm text-[var(--muted)]">{productResult.pagination.total} {productResult.pagination.total === 1 ? "piece" : "pieces"}</p>
           </div>
 
-          {products.length > 0 ? <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{products.map((product) => <ProductCard key={product.id} name={product.name} category={product.categoryName} price={currencyFormatter.format(product.pricePaise / 100)} imageUrl={product.imageUrl} href={`/products/${product.id}`} outOfStock={product.stock <= 0} />)}</div> : <div className="mt-10 rounded-2xl border border-dashed border-[var(--line-strong)] px-6 py-20 text-center"><p className="font-serif text-3xl text-[var(--ink)]">No pieces found.</p><p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[var(--muted)]">Try a different name or collection, or clear the filters to see every available piece.</p><Link href="/products" className="mt-7 inline-flex min-h-12 items-center rounded-full border border-[var(--line-strong)] px-6 text-sm text-[var(--brown)] hover:border-[var(--gold)] hover:bg-[var(--blush)]">Clear filters</Link></div>}
+          {products.length > 0 ? <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{products.map((product) => <ProductCard key={product.id} productId={product.id} name={product.name} category={product.categoryName} price={currencyFormatter.format(product.pricePaise / 100)} pricePaise={product.pricePaise} imageUrl={product.imageUrl} href={`/products/${product.id}`} stock={product.stock} outOfStock={product.stock <= 0} />)}</div> : <div className="mt-10 rounded-2xl border border-dashed border-[var(--line-strong)] px-6 py-20 text-center"><p className="font-serif text-3xl text-[var(--ink)]">No pieces found.</p><p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[var(--muted)]">Try a different name or collection, or clear the filters to see every available piece.</p><Link href="/products" className="mt-7 inline-flex min-h-12 items-center rounded-full border border-[var(--line-strong)] px-6 text-sm text-[var(--brown)] hover:border-[var(--gold)] hover:bg-[var(--blush)]">Clear filters</Link></div>}
 
           {productResult.pagination.totalPages > 1 ? <nav aria-label="Product pages" className="mt-14 flex items-center justify-between border-t border-[var(--line)] pt-6"><Link aria-disabled={page <= 1} href={buildQuery({ search, category, sort, page: page - 1 })} className={`rounded-full border border-[var(--line-strong)] px-5 py-2.5 text-sm text-[var(--brown)] hover:border-[var(--gold)] hover:bg-[var(--blush)] ${page <= 1 ? "pointer-events-none opacity-40" : ""}`}>Previous</Link><span className="text-sm text-[var(--muted)]">Page {productResult.pagination.page} of {productResult.pagination.totalPages}</span><Link aria-disabled={page >= productResult.pagination.totalPages} href={buildQuery({ search, category, sort, page: page + 1 })} className={`rounded-full border border-[var(--line-strong)] px-5 py-2.5 text-sm text-[var(--brown)] hover:border-[var(--gold)] hover:bg-[var(--blush)] ${page >= productResult.pagination.totalPages ? "pointer-events-none opacity-40" : ""}`}>Next</Link></nav> : null}
         </main>
