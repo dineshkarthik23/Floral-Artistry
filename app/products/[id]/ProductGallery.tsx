@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TouchEvent } from "react";
 
 type GalleryImage = {
@@ -16,7 +16,19 @@ export function ProductGallery({ images, name }: { images: GalleryImage[]; name:
     return primaryIndex < 0 ? 0 : primaryIndex;
   });
   const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const [zoomed, setZoomed] = useState(false);
   const selectedImage = images[selectedIndex];
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setZoomed(false); };
+    document.addEventListener("keydown", closeOnEscape);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = "";
+    };
+  }, [zoomed]);
 
   function showPrevious() {
     setSelectedIndex((current) => (current - 1 + images.length) % images.length);
@@ -50,6 +62,7 @@ export function ProductGallery({ images, name }: { images: GalleryImage[]; name:
         className="relative aspect-square overflow-hidden rounded-[2rem] bg-[var(--blush)]"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
+        onDoubleClick={() => selectedImage && setZoomed(true)}
       >
         {selectedImage ? (
           <Image
@@ -90,6 +103,7 @@ export function ProductGallery({ images, name }: { images: GalleryImage[]; name:
             </span>
           </>
         ) : null}
+        {selectedImage ? <button type="button" onClick={() => setZoomed(true)} className="absolute bottom-4 left-4 z-10 rounded-full bg-[var(--ivory)]/90 px-4 py-2 text-xs font-medium text-[var(--brown)] shadow-sm transition hover:bg-[var(--ivory)]" aria-label="Zoom product image">View larger</button> : null}
       </div>
 
       {images.length > 1 ? (
@@ -108,6 +122,11 @@ export function ProductGallery({ images, name }: { images: GalleryImage[]; name:
           ))}
         </div>
       ) : null}
+
+      {zoomed && selectedImage ? <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--ink)]/90 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label={`${name} image preview`}>
+        <button type="button" onClick={() => setZoomed(false)} className="absolute right-4 top-4 z-10 rounded-full bg-[var(--ivory)] px-4 py-2 text-sm font-medium text-[var(--ink)] shadow-lg sm:right-8 sm:top-8" aria-label="Close image preview">Close</button>
+        <div className="relative h-full w-full max-w-5xl"><Image src={selectedImage.url} alt={name} fill sizes="100vw" className="object-contain" /></div>
+      </div> : null}
     </div>
   );
 }

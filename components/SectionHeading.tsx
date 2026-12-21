@@ -18,7 +18,7 @@ export function SectionHeading({
           {eyebrow}
         </p>
       ) : null}
-      <h2 className="font-serif text-4xl leading-[1.05] tracking-[-0.04em] text-[var(--ink)] sm:text-5xl">
+      <h2 className="font-serif text-4xl leading-[1.02] tracking-[-0.045em] text-[var(--ink)] sm:text-5xl">
         {title}
       </h2>
       {description ? (

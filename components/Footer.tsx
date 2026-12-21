@@ -3,12 +3,12 @@ import Image from "next/image";
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--line)] bg-[var(--ink)] text-[var(--ivory)]">
+    <footer className="border-t border-[var(--line)] bg-[var(--ink)] text-[var(--ivory)] shadow-[0_-12px_35px_rgba(60,43,34,0.06)]">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-16">
         <div className="text-center">
           <div className="flex items-center justify-center gap-3">
             <Image src="/images/floral-artistry-logo.png" alt="" width={52} height={52} className="h-[52px] w-[52px] overflow-hidden rounded-full border border-[var(--gold)] object-cover" />
-            <p className="font-serif text-3xl tracking-[-0.04em]">Floral Artistry</p>
+            <p className="font-serif text-3xl tracking-[-0.045em]">Floral Artistry</p>
           </div>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[var(--sand)]">
             Turning your beautiful memories into everlasting treasures, one bloom at a time.

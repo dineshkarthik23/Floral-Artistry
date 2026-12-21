@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { OrderDetail } from "@/components/account/OrderDetail";
 import { getAuthorizationError, requireCustomer } from "@/backend/middleware/auth.middleware";
@@ -8,6 +9,7 @@ export const instant = false;
 type PageProps = { params: Promise<{ id: string }> };
 
 export default async function OrderDetailPage({ params }: PageProps) {
+  await connection();
   try {
     await requireCustomer();
   } catch (error) {

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { OrderList } from "@/components/account/OrderList";
 import { getAuthorizationError, requireCustomer } from "@/backend/middleware/auth.middleware";
@@ -6,6 +7,7 @@ import { getAuthorizationError, requireCustomer } from "@/backend/middleware/aut
 export const instant = false;
 
 export default async function OrdersPage() {
+  await connection();
   try {
     await requireCustomer();
   } catch (error) {

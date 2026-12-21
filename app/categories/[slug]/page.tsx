@@ -16,6 +16,7 @@ type CategoryPageProps = {
 };
 
 const currencyFormatter = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
+type ProductSort = "newest" | "price-asc" | "price-desc";
 
 function getParam(params: Record<string, string | string[] | undefined>, key: string) {
   const value = params[key];
@@ -28,8 +29,12 @@ function serializeProduct(product: unknown) {
   return { id: String(record._id), name: record.name, pricePaise: record.pricePaise, stock: record.stock, imageUrl: image?.url, categoryName: record.category?.name ?? "Floral Artistry" };
 }
 
-function pageHref(slug: string, page: number) {
-  return page > 1 ? `/categories/${slug}?page=${page}` : `/categories/${slug}`;
+function pageHref(slug: string, page: number, sort: ProductSort) {
+  const query = new URLSearchParams();
+  if (sort !== "newest") query.set("sort", sort);
+  if (page > 1) query.set("page", String(page));
+  const value = query.toString();
+  return value ? `/categories/${slug}?${value}` : `/categories/${slug}`;
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
@@ -49,15 +54,21 @@ export default async function CategoryDetailPage({ params, searchParams }: Categ
 
   const requestedPage = Number(getParam(query, "page"));
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const result = await getAllProducts(page, 12, "", String(category._id), false, "newest");
+  const requestedSort = getParam(query, "sort");
+  const sort: ProductSort = requestedSort === "price-asc" || requestedSort === "price-desc" ? requestedSort : "newest";
+  const result = await getAllProducts(page, 12, "", String(category._id), false, sort);
   const products = result.products.map(serializeProduct);
 
   return (
     <main className="overflow-hidden">
       <section className="border-b border-[var(--line)] bg-[var(--paper)]"><div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12 lg:py-24"><Link href="/categories" className="text-sm text-[var(--brown)] underline decoration-[var(--gold)] underline-offset-8">All collections</Link><div className="mt-8"><SectionHeading eyebrow="Collection" title={category.name} description={category.description ?? "Pieces made with a little more soul."} /></div></div></section>
       <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
-        {products.length > 0 ? <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{products.map((product) => <ProductCard key={product.id} name={product.name} category={product.categoryName} price={currencyFormatter.format(product.pricePaise / 100)} imageUrl={product.imageUrl} href={`/products/${product.id}`} outOfStock={product.stock <= 0} />)}</div> : <div className="rounded-2xl border border-dashed border-[var(--line-strong)] px-6 py-20 text-center"><p className="font-serif text-3xl text-[var(--ink)]">No pieces in this collection yet.</p><p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[var(--muted)]">New works will appear here as they are finished in the studio.</p><Link href="/categories" className="mt-7 inline-flex min-h-12 items-center rounded-full border border-[var(--line-strong)] px-6 text-sm text-[var(--brown)] hover:border-[var(--gold)] hover:bg-[var(--blush)]">Browse collections</Link></div>}
-        {result.pagination.totalPages > 1 ? <nav aria-label="Collection product pages" className="mt-14 flex items-center justify-between border-t border-[var(--line)] pt-6"><Link href={pageHref(slug, page - 1)} aria-disabled={page <= 1} className={`rounded-full border border-[var(--line-strong)] px-5 py-2.5 text-sm text-[var(--brown)] hover:border-[var(--gold)] hover:bg-[var(--blush)] ${page <= 1 ? "pointer-events-none opacity-40" : ""}`}>Previous</Link><span className="text-sm text-[var(--muted)]">Page {result.pagination.page} of {result.pagination.totalPages}</span><Link href={pageHref(slug, page + 1)} aria-disabled={page >= result.pagination.totalPages} className={`rounded-full border border-[var(--line-strong)] px-5 py-2.5 text-sm text-[var(--brown)] hover:border-[var(--gold)] hover:bg-[var(--blush)] ${page >= result.pagination.totalPages ? "pointer-events-none opacity-40" : ""}`}>Next</Link></nav> : null}
+        <form method="get" className="mb-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-6">
+          <p className="text-sm text-[var(--muted)]">{result.pagination.total} {result.pagination.total === 1 ? "piece" : "pieces"}</p>
+          <div className="flex items-center gap-3 text-sm text-[var(--muted)]"><label htmlFor="category-sort">Sort by</label><select id="category-sort" name="sort" defaultValue={sort} className="fa-input min-h-11 px-4 text-sm text-[var(--ink)]"><option value="newest">Newest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select><button type="submit" className="min-h-11 rounded-full bg-[var(--ink)] px-4 text-xs font-medium text-[var(--ivory)] hover:bg-[var(--brown)]">Apply</button></div>
+        </form>
+        {products.length > 0 ? <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{products.map((product) => <ProductCard key={product.id} productId={product.id} name={product.name} category={product.categoryName} price={currencyFormatter.format(product.pricePaise / 100)} pricePaise={product.pricePaise} imageUrl={product.imageUrl} href={`/products/${product.id}`} stock={product.stock} outOfStock={product.stock <= 0} />)}</div> : <div className="rounded-2xl border border-dashed border-[var(--line-strong)] px-6 py-20 text-center"><p className="font-serif text-3xl text-[var(--ink)]">No pieces in this collection yet.</p><p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[var(--muted)]">New works will appear here as they are finished in the studio.</p><Link href="/categories" className="mt-7 inline-flex min-h-12 items-center rounded-full border border-[var(--line-strong)] px-6 text-sm text-[var(--brown)] hover:border-[var(--gold)] hover:bg-[var(--blush)]">Browse collections</Link></div>}
+        {result.pagination.totalPages > 1 ? <nav aria-label="Collection product pages" className="mt-14 flex items-center justify-between border-t border-[var(--line)] pt-6"><Link href={pageHref(slug, page - 1, sort)} aria-disabled={page <= 1} className={`rounded-full border border-[var(--line-strong)] px-5 py-2.5 text-sm text-[var(--brown)] hover:border-[var(--gold)] hover:bg-[var(--blush)] ${page <= 1 ? "pointer-events-none opacity-40" : ""}`}>Previous</Link><span className="text-sm text-[var(--muted)]">Page {result.pagination.page} of {result.pagination.totalPages}</span><Link href={pageHref(slug, page + 1, sort)} aria-disabled={page >= result.pagination.totalPages} className={`rounded-full border border-[var(--line-strong)] px-5 py-2.5 text-sm text-[var(--brown)] hover:border-[var(--gold)] hover:bg-[var(--blush)] ${page >= result.pagination.totalPages ? "pointer-events-none opacity-40" : ""}`}>Next</Link></nav> : null}
       </section>
     </main>
   );

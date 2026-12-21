@@ -111,6 +111,14 @@ function LoadingCheckout() {
   return <main className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:px-12 lg:py-24"><div className="h-12 w-64 animate-pulse rounded bg-[var(--blush)]" /><div className="mt-10 grid gap-8 lg:grid-cols-[1fr_360px]"><div className="h-96 animate-pulse rounded-3xl bg-[var(--blush)]" /><div className="h-80 animate-pulse rounded-3xl bg-[var(--blush)]" /></div></main>;
 }
 
+type CheckoutState = "idle" | "opening" | "awaiting" | "verifying" | "success" | "failed";
+
+function CheckoutProgress({ selectedAddressId, hasQuote, paymentState }: { selectedAddressId: string; hasQuote: boolean; paymentState: CheckoutState }) {
+  const steps = ["Delivery", "Review", "Payment"];
+  const activeIndex = paymentState === "success" ? 2 : hasQuote ? 2 : selectedAddressId ? 1 : 0;
+  return <ol aria-label="Checkout progress" className="mt-8 grid grid-cols-3 gap-2 sm:gap-5">{steps.map((label, index) => { const complete = (index === 0 && Boolean(selectedAddressId)) || (index === 1 && hasQuote) || (index === 2 && paymentState === "success"); return <li key={label} className="flex items-center gap-2 text-xs sm:gap-3 sm:text-sm"><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${complete || index === activeIndex ? "border-[var(--brown)] bg-[var(--brown)] text-[var(--ivory)]" : "border-[var(--line-strong)] text-[var(--muted)]"}`}>{complete ? "✓" : `0${index + 1}`}</span><span className={index <= activeIndex ? "font-medium text-[var(--ink)]" : "text-[var(--muted)]"}>{label}</span>{index < steps.length - 1 ? <span className="ml-auto hidden h-px flex-1 bg-[var(--line-strong)] sm:block" /> : null}</li>; })}</ol>;
+}
+
 export function CheckoutView() {
   const { items, hydrated, clearCart } = useCart();
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -120,7 +128,7 @@ export function CheckoutView() {
   const [loadingQuote, setLoadingQuote] = useState(false);
   const [quoteKey, setQuoteKey] = useState("");
   const [placing, setPlacing] = useState(false);
-  const [paymentState, setPaymentState] = useState<"idle" | "opening" | "awaiting" | "verifying" | "success" | "failed">("idle");
+  const [paymentState, setPaymentState] = useState<CheckoutState>("idle");
   const [scriptReady, setScriptReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successOrderId, setSuccessOrderId] = useState<string | null>(null);
@@ -271,8 +279,9 @@ export function CheckoutView() {
   return <>
     <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" onLoad={() => setScriptReady(true)} onError={() => setError("Secure payment checkout could not load. Please refresh and try again.")} />
     <main className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:px-12 lg:py-20">
-      <div className="border-b border-[var(--line)] pb-8"><p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--gold-dark)]">A considered final step</p><h1 className="mt-3 font-serif text-5xl tracking-[-0.05em] text-[var(--ink)]">Checkout</h1><p className="mt-4 max-w-xl text-sm leading-7 text-[var(--muted)]">Choose where your piece should arrive. Prices and availability are confirmed securely from the current catalogue.</p></div>
+      <div className="border-b border-[var(--line)] pb-8"><p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--gold-dark)]">A considered final step</p><h1 className="mt-3 font-serif text-5xl tracking-[-0.05em] text-[var(--ink)]">Checkout</h1><p className="mt-4 max-w-xl text-sm leading-7 text-[var(--muted)]">Choose where your piece should arrive. Prices and availability are confirmed securely from the current catalogue.</p><CheckoutProgress selectedAddressId={selectedAddressId} hasQuote={Boolean(currentQuote)} paymentState={paymentState} /></div>
       {error ? <div className="mt-8 rounded-2xl border border-[#c98e83]/40 bg-[#f5e4df] px-5 py-4 text-sm text-[#7d4037]" role="alert">{error}</div> : null}
+      {paymentState === "awaiting" ? <div className="mt-6 rounded-2xl border border-[var(--gold-light)] bg-[var(--blush)]/55 px-4 py-3 text-sm leading-6 text-[var(--brown)]" role="status">Secure payment window open. Complete payment there to finish your order.</div> : paymentState === "verifying" ? <div className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-sm leading-6 text-[var(--muted)]" role="status">We’re securely verifying your payment. Please keep this page open.</div> : null}
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
         <div className="space-y-8">
           <section className="rounded-3xl border border-[var(--line)] bg-[var(--paper)] p-6 sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--gold-dark)]">01</p><h2 className="mt-2 font-serif text-3xl text-[var(--ink)]">Delivery address</h2></div><Link href="/account/addresses" className="text-sm text-[var(--brown)] underline decoration-[var(--gold)] underline-offset-4">Add an address</Link></div>{loadingAddresses ? <div className="mt-6 h-28 animate-pulse rounded-2xl bg-[var(--blush)]" /> : addresses.length === 0 ? <div className="mt-6 rounded-2xl border border-dashed border-[var(--line-strong)] p-6 text-sm leading-6 text-[var(--muted)]">You do not have a saved address yet. Add one to continue.</div> : <div className="mt-6 grid gap-3">{addresses.map((address) => <label key={address._id} className={`cursor-pointer rounded-2xl border p-4 transition-colors ${selectedAddressId === address._id ? "border-[var(--gold)] bg-[var(--blush)]/45" : "border-[var(--line)] bg-[var(--ivory)] hover:border-[var(--line-strong)]"}`}><span className="flex items-start gap-3"><input type="radio" name="checkout-address" value={address._id} checked={selectedAddressId === address._id} onChange={() => setSelectedAddressId(address._id)} className="mt-1 accent-[var(--brown)]" /><span className="min-w-0 text-sm leading-6 text-[var(--muted)]"><strong className="text-[var(--ink)]">{address.fullName}</strong>{address.isDefault ? <span className="ml-2 rounded-full bg-[var(--paper)] px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-[var(--brown)]">Default</span> : null}<br />{address.phone}<br />{address.addressLine1}{address.addressLine2 ? `, ${address.addressLine2}` : ""}<br />{address.city}, {address.state} {address.postalCode}, {address.country}</span></span></label>)}</div>}</section>
