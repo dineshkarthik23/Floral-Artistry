@@ -49,7 +49,23 @@ body {
 }
 
 html {
+  width: 100%;
+  min-width: 0;
   scroll-behavior: smooth;
+}
+
+body,
+main {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  html,
+  body {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
 }
 
 button,
