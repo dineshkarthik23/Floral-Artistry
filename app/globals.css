@@ -60,10 +60,14 @@ main {
   min-width: 0;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 @media (max-width: 767px) {
   html,
   body {
-    overflow-x: clip;
     overscroll-behavior-x: none;
   }
 }

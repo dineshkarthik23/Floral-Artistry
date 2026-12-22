@@ -19,9 +19,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Floral Artistry — Resin pieces with a little wonder",
+  title: "Floral Artistry | Handmade Resin Jewellery & Art",
   description:
-    "Small-batch resin art made slowly, thoughtfully and with a little wonder.",
+    "Turning your beautiful memories into everlasting treasures. Discover handcrafted resin jewellery and timeless floral keepsakes, made with love.",
+  icons: {
+    icon: "/logo.svg",
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
+  },
 };
 
 export const viewport: Viewport = {
