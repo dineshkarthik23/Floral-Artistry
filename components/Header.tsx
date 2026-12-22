@@ -60,10 +60,11 @@ export function Header() {
     setProfileOpen(false);
   }
 
-  function handleSignOut() {
+  async function handleSignOut() {
     closeMenus();
     window.dispatchEvent(new Event("floral-artistry:logout"));
-    void signOut({ callbackUrl: "/" });
+    await signOut({ redirect: false, callbackUrl: "/" });
+    window.location.replace("/");
   }
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
