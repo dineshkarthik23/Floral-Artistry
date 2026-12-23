@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { Viewport } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -18,9 +19,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Floral Artistry — Resin pieces with a little wonder",
+  title: "Floral Artistry | Handmade Resin Jewellery & Art",
   description:
-    "Small-batch resin art made slowly, thoughtfully and with a little wonder.",
+    "Turning your beautiful memories into everlasting treasures. Discover handcrafted resin jewellery and timeless floral keepsakes, made with love.",
+  icons: {
+    icon: "/logo.svg",
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  minimumScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

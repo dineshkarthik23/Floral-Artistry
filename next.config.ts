@@ -1,7 +1,9 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  allowedDevOrigins: ["10.24.68.107"],
+
   images: {
     remotePatterns: [
       {
@@ -10,11 +12,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+
   experimental: {
     agentFeedback: true,
   },
+
   cacheComponents: true,
   partialPrefetching: true,
+
   turbopack: {
     rules: {
       "*.css": {
